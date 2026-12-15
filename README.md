@@ -67,6 +67,8 @@ SERPER_API_KEY=your_serper_api_key
 # Optional
 MODEL_NAME=gpt-4.1-mini
 TEMPERATURE=0.2
+LLM_TIMEOUT=120
+LLM_MAX_RETRIES=2
 VERBOSE=true
 ```
 
@@ -75,10 +77,12 @@ VERBOSE=true
 | `OPENAI_API_KEY` | yes | – | Key used by the agents' LLM |
 | `SERPER_API_KEY` | yes | – | Key used by the web search tool |
 | `MODEL_NAME` | no | `gpt-4.1-mini` | Model used by all agents |
-| `TEMPERATURE` | no | `0.2` | Sampling temperature |
+| `TEMPERATURE` | no | `0.2` | Sampling temperature (0–2) |
+| `LLM_TIMEOUT` | no | `120` | Seconds before an LLM request is abandoned |
+| `LLM_MAX_RETRIES` | no | `2` | Retries for a failed LLM request |
 | `VERBOSE` | no | `true` | Show agents' reasoning in the console |
 
-The `.env` file is loaded with `pydantic-settings` and is ignored by git.
+The `.env` file is loaded from the project root with `pydantic-settings` and is ignored by git. Missing or empty API keys are reported with a clear error at startup.
 
 ## Usage
 
@@ -122,6 +126,7 @@ multi-agent-researcher/
 ├── src/
 │   ├── crew.py               # Agents, tasks and crew definition
 │   ├── research.py           # Runs the crew and saves the report
+│   ├── paths.py              # Project paths (.env, logs, reports)
 │   ├── config/
 │   │   ├── agents.yaml       # Agent roles, goals and backstories
 │   │   ├── tasks.yaml        # Task descriptions and expected outputs
@@ -145,7 +150,7 @@ multi-agent-researcher/
 pytest
 ```
 
-The tests cover the report models, the validator and the report writer (file naming and saving). They don't call any external API.
+The tests cover the settings, the report models and validator, the report writer (file naming and saving), the research runner, the logger and the CLI. They don't call any external API.
 
 ## Roadmap
 
