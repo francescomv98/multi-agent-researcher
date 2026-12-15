@@ -2,9 +2,9 @@ from typing import List
 from crewai import Agent, Crew, Process, Task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from crewai.project import CrewBase, agent, crew, task
-from src.tools.search_tool import search_tool
+from src.tools.search_tool import get_search_tool
 from src.config.llm import get_llm
-from src.config.settings import settings
+from src.config.settings import get_settings
 
 @CrewBase
 class ResearchCrew:
@@ -16,38 +16,29 @@ class ResearchCrew:
     agents_config = "config/agents.yaml"
     tasks_config = "config/tasks.yaml"
 
+    def _agent(self, name: str, **kwargs) -> Agent:
+        return Agent(
+            config=self.agents_config[name],
+            verbose=get_settings().verbose,
+            llm=get_llm(),
+            **kwargs
+        )
+
     @agent
     def planner(self) -> Agent:
-        return Agent(
-            config=self.agents_config["planner"],
-            verbose=settings.verbose,
-            llm=get_llm()
-        )
+        return self._agent("planner")
 
     @agent
     def researcher(self) -> Agent:
-        return Agent(
-            config=self.agents_config["researcher"],
-            verbose=settings.verbose,
-            llm=get_llm(),
-            tools=[search_tool]
-        )
+        return self._agent("researcher", tools=[get_search_tool()])
 
     @agent
     def summarizer(self) -> Agent:
-        return Agent(
-            config=self.agents_config["summarizer"],
-            verbose=settings.verbose,
-            llm=get_llm()
-        )
+        return self._agent("summarizer")
 
     @agent
     def reviewer(self) -> Agent:
-        return Agent(
-            config=self.agents_config["reviewer"],
-            verbose=settings.verbose,
-            llm=get_llm()
-        )
+        return self._agent("reviewer")
 
 
     @task
@@ -78,7 +69,8 @@ class ResearchCrew:
         return Task(
             config=self.tasks_config["review_task"],
             agent=self.reviewer(),
-            context=[self.summary_task()]
+            # The research notes let the reviewer check the report's claims against them
+            context=[self.research_task(), self.summary_task()]
         )
 
 
@@ -88,5 +80,5 @@ class ResearchCrew:
             agents=self.agents,
             tasks=self.tasks,
             process=Process.sequential,
-            verbose=settings.verbose
+            verbose=get_settings().verbose
         )
