@@ -58,18 +58,26 @@ pip install -r requirements.txt
 
 ### Configuration
 
-Create a `.env` file in the project root:
+Copy the example file to `.env` in the project root:
+
+```bash
+cp .env.example .env        # macOS / Linux / Git Bash
+copy .env.example .env      # Windows (cmd / PowerShell)
+```
+
+Then open `.env` and fill in your API keys. The optional settings are commented out and use their defaults; uncomment a line to override it:
 
 ```env
+# Required
 OPENAI_API_KEY=your_openai_api_key
 SERPER_API_KEY=your_serper_api_key
 
-# Optional
-MODEL_NAME=gpt-4.1-mini
-TEMPERATURE=0.2
-LLM_TIMEOUT=120
-LLM_MAX_RETRIES=2
-VERBOSE=true
+# Optional: uncomment to override the defaults
+# MODEL_NAME=gpt-4.1-mini
+# TEMPERATURE=0.2
+# LLM_TIMEOUT=120
+# LLM_MAX_RETRIES=2
+# VERBOSE=true
 ```
 
 | Variable | Required | Default | Description |
@@ -123,6 +131,7 @@ multi-agent-researcher/
 ├── app.py                    # Streamlit web UI
 ├── main.py                   # CLI entry point
 ├── requirements.txt
+├── .env.example              # Template for the .env file
 ├── src/
 │   ├── crew.py               # Agents, tasks and crew definition
 │   ├── research.py           # Runs the crew and saves the report
